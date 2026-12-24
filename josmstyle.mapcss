@@ -1,0 +1,11 @@
+meta {
+    title: "Historical Administrative Borders - OGF";
+}
+
+way[boundary=administrative_historical],
+relation[boundary=administrative_historical] > way {
+    color: #ff0000;
+    width: 1;
+    casing-width: 0;
+    dashes: none;
+}
