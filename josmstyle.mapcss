@@ -7,5 +7,5 @@ relation[boundary=administrative_historical] > way {
     color: #ff0000;
     width: 1;
     casing-width: 0;
-    dashes: none;
+    dashes: 10, 4, 2, 4;
 }
