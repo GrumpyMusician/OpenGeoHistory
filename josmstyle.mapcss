@@ -2,8 +2,8 @@ meta {
     title: "Historical Administrative Borders - OGF";
 }
 
-way[boundary=administrative_historical],
-relation[boundary=administrative_historical] > way {
+way[boundary:historical=administrative],
+relation[boundary:historical=administrative] > way {
     color: #ff0000;
     width: 1.5;
     casing-width: 0;
