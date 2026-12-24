@@ -5,7 +5,7 @@ meta {
 way[boundary:historical=administrative],
 relation[boundary:historical=administrative] > way {
     color: #ff0000;
-    width: 1.5;
+    width: 2;
     casing-width: 0;
     dashes: 10, 4, 2, 4;
 }

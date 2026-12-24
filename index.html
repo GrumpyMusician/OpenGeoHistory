@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
+	<script type="importmap">
+    {
+        "imports": {
+            "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js",
+            "osmtogeojson": "https://esm.sh/osmtogeojson@3.0.0-beta.5"
+        }
+    }
+    </script>
+
+    <title>OpenGeoHistory</title>
+
+</head>
+<body>
+    <div id="map" style="height: 100vh"></div>
+	<script type="module">
+		import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
+        import osmtogeojson from 'osmtogeojson';
+
+        const map = new LeafletMap('map').setView([37, 128], 6);
+        new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://opengeofiction.net/">OpenGeofiction Contributers</a>'}).addTo(map);
+
+        const query = `
+            [out:json][timeout:60];
+            relation["boundary:historical"="administrative"];
+            out geom;
+        `;
+
+        fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', body: query})
+        .then(res => res.json())
+        .then(osmData => {
+            const geojsonData = osmtogeojson(osmData);
+            new GeoJSON(geojsonData, {
+                onEachFeature: (feature, layer) => {
+                    const name = feature.properties?.name || 'Unnamed Cafe';
+                    layer.bindPopup(`<b>${name}</b>`);
+                }
+            }).addTo(map);
+        })
+        .catch(err => console.error('Error fetching data:', err));
+
+	</script>
+</body>
+</html>
