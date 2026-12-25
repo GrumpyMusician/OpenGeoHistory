@@ -1,6 +1,9 @@
 import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
 import osmtogeojson from 'osmtogeojson';
 
+const geoJSONReader = new jsts.io.GeoJSONReader();
+const geoJSONWriter = new jsts.io.GeoJSONWriter();
+
 const map = new LeafletMap('map').setView([37, 128], 6);
 new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://opengeofiction.net/">OpenGeofiction Contributers</a>'}).addTo(map);
 
@@ -34,8 +37,38 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         }
     }
 
-    let relations = filterRelations(toTimestamp("1973", "+08"))
-    console.log(relations[0].ways[0].geometry);
+    let polygons = makeMultipolygons(filterRelations(toTimestamp(formatStartDate("1903"), "+08")));
+
+    const geoJSONData = {type: "FeatureCollection", features: polygons.map(item => ({type: "Feature", properties: {name: item.name, color: item.color}, geometry: item.geometry}))};
+
+    new GeoJSON(geoJSONData, {style: feature => ({color: feature.properties.color, weight: 2, fillColor: feature.properties.color, fillOpacity: 0.3})}).addTo(map);
+
+    console.log("done.");
+
+    function makeMultipolygons(relations) {
+        return relations.map(item => {
+            const linework = {type: "MultiLineString", coordinates: item.ways.map(way => way.geometry.map(node => [node.lon, node.lat]))};
+
+            const geometry = geoJSONReader.read(linework);
+
+            const polygonizer = new jsts.operation.polygonize.Polygonizer();
+            polygonizer.add(geometry);
+
+            const polygons = polygonizer.getPolygons();
+            const iterator = polygons.iterator();
+
+            const coordinates = [];
+
+            while (iterator.hasNext()) {
+                const polygon = iterator.next();
+                const geoJSON = geoJSONWriter.write(polygon);
+
+                coordinates.push(geoJSON.coordinates);
+            }
+
+            return {relation: item.relation, name: item.name, color: item.color, geometry: {type: "MultiPolygon", coordinates: coordinates}};
+        });
+    }
 
     function filterRelations(selectedDate){
         // Selected Date must be in date format (ms since 1970)
@@ -88,18 +121,18 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         return date.length <= 7 ? full.slice(0, 8) + lastDay + full.slice(10) : full;
     }
 
-    function formatTimeframe(date, start, end){
-        if (!date){
-            return start + "/" + end;
+    function formatTimeframe(date, start, end) {
+        if (!date) {
+            return formatStartDate(start) + "/" + formatEndDate(end);
         }
 
-        seperator = date.indexOf("/")
-        const startingTime = slice(0, seperator);
-        const endingTime = slice(seperator + 1);
+        const separator = date.indexOf("/");
+        let startingTime = date.slice(0, separator);
+        let endingTime = date.slice(separator + 1);
 
-        startingTime = (!startingTime) ? formatStartDate(start) : formatStartDate(startingTime);
-        endingTime = (!endingTime) ? formatEndDate(end) : formatEndDate(endingTime);
-        
+        startingTime = formatStartDate(startingTime || start);
+        endingTime = formatEndDate(endingTime || end);
+
         return startingTime + "/" + endingTime;
     }
 
