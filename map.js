@@ -1,0 +1,106 @@
+import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
+import osmtogeojson from 'osmtogeojson';
+
+const map = new LeafletMap('map').setView([37, 128], 6);
+new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://opengeofiction.net/">OpenGeofiction Contributers</a>'}).addTo(map);
+
+const query = `
+    [out:json][timeout:60];
+    relation["boundary:historical"="administrative"];
+    out geom;
+`;
+
+fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', body: query}).then(res => res.json()).then(osmData => {
+    for (const relation of osmData.elements) {
+        if (relation.type !== "relation") continue;
+
+        let baseStart = relation.tags["start_date"] ?? null;
+        let baseEnd = relation.tags["end_date"] ?? null;
+        
+        relation.tags["timezone"] = relation.tags["timezone"] ?? "+0";
+        relation.tags["name"] = relation.tags["name"] ?? "";
+        relation.tags["colour"] = relation.tags["colour"] ?? "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
+
+        if (baseStart === null || baseEnd === null) continue;
+
+        for (const member of relation.members) {
+            if (member.type !== "way") continue;
+
+            const way = osmData.elements.find(element => element.type === "way" && element.id === member.ref);
+
+            if (!way) continue;
+
+            member.role = formatTimeframe(member.role, baseStart, baseEnd);
+        }
+    }
+
+    let relations = filterRelations(toTimestamp("1973", "+08"))
+    console.log(relations[0].ways[0].geometry);
+
+    function filterRelations(selectedDate){
+        // Selected Date must be in date format (ms since 1970)
+
+        const validRelations = [];
+        for (const relation of osmData.elements) {
+            if (relation.type !== "relation") continue;
+
+            let timezone = relation.tags["timezone"];
+            let start = toTimestamp(relation.tags["start_date"], timezone);
+            let end = toTimestamp(relation.tags["end_date"], timezone);
+
+            if (start !== null && selectedDate < start) continue;
+            if (end !== null && selectedDate > end) continue;
+
+            const validWays = [];
+
+            for (const member of relation.members) {
+                if (member.type !== "way") continue;
+
+                [start, end] = member.role.split("/");
+
+                start = toTimestamp(start, timezone);
+                end = toTimestamp(end, timezone);
+
+                if (start !== null && selectedDate < start) continue;
+                if (end !== null && selectedDate > end) continue;
+
+                validWays.push(member);
+            }
+            validRelations.push({relation: relation, name: relation.tags["name"], color: relation.tags["colour"], ways: validWays});
+        }
+
+        return validRelations
+    }
+
+    function toTimestamp(date, timezone) {
+        if (!date) return null;
+        return Date.parse(date + ":00Z") - (Number(timezone) * 3600000);
+    }
+
+    function formatStartDate(date){
+        const clean = date.trim().replace(" ", "T");
+        return (clean + "0000-01-01T00:00".slice(clean.length)).slice(0, 16);
+    }
+
+    function formatEndDate(date){
+        const full = (date + "0000-12-31T23:59".slice(date.length)).slice(0, 16);
+        const lastDay = new Date(+ full.slice(0, 4), + full.slice(5, 7), 0).getDate();
+        return date.length <= 7 ? full.slice(0, 8) + lastDay + full.slice(10) : full;
+    }
+
+    function formatTimeframe(date, start, end){
+        if (!date){
+            return start + "/" + end;
+        }
+
+        seperator = date.indexOf("/")
+        const startingTime = slice(0, seperator);
+        const endingTime = slice(seperator + 1);
+
+        startingTime = (!startingTime) ? formatStartDate(start) : formatStartDate(startingTime);
+        endingTime = (!endingTime) ? formatEndDate(end) : formatEndDate(endingTime);
+        
+        return startingTime + "/" + endingTime;
+    }
+
+}).catch(err => console.error('Error fetching data:', err));
