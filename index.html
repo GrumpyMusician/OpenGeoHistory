@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+
     <script src="https://unpkg.com/jsts@2.12.1/dist/jsts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toolcool-range-slider/dist/toolcool-range-slider.min.js"></script>
     
 	<script type="importmap">
     {
@@ -20,7 +23,21 @@
 
 </head>
 <body>
-    <div id="map" style="height: 100vh"></div>
-	<script type="module" src = "map.js"></script>
+    <nav class="navbar" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+            <a class="navbar-item">
+            <img src="logo.svg" alt="Your Brand Logo"> <!--Crappy logo, fix this-->
+            </a>
+        </div>
+    </nav>
+    <div id="map" style="height: 93vh"></div>
+	<script type = "module" src = "map.js"></script>
+    
+    <div class="box" id = "time-container">
+        <toolcool-range-slider id="dateSlider" min="0" max="100" value="100" step="1"></toolcool-range-slider>
+        <p id = "date-display"></p>
+    </div>
+
+    <script type = "module" src = "slider.js"></script>
 </body>
 </html>

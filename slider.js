@@ -1,0 +1,24 @@
+const slider = document.getElementById("dateSlider");
+const dateDisplay = document.getElementById("date-display");
+
+const START_DATE = Date.UTC(1800, 0, 1);
+const MINUTE = 60_000;
+
+const MAX_MINUTES = Math.floor((Date.now() - START_DATE) / MINUTE);
+
+slider.min = 0;
+slider.max = MAX_MINUTES;
+slider.value = MAX_MINUTES;
+slider.step = 1;
+
+updateDate(MAX_MINUTES);
+
+slider.addEventListener("change", (event) => {
+    updateDate(Number(event.detail.value));
+});
+
+function updateDate(minutes) {
+    const date = new Date(START_DATE + minutes * MINUTE);
+
+    dateDisplay.textContent = date.toISOString().replace("T", " ").slice(0, 16);
+}

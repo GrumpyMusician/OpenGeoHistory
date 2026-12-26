@@ -1,5 +1,4 @@
 import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
-import osmtogeojson from 'osmtogeojson';
 
 const geoJSONReader = new jsts.io.GeoJSONReader();
 const geoJSONWriter = new jsts.io.GeoJSONWriter();
@@ -29,21 +28,30 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         for (const member of relation.members) {
             if (member.type !== "way") continue;
 
-            const way = osmData.elements.find(element => element.type === "way" && element.id === member.ref);
+            const timeframe = member.role;
 
-            if (!way) continue;
+            if (timeframe.includes(";")) {
+                const [firstEnd, secondStart] = timeframe.split(";");
 
-            member.role = formatTimeframe(member.role, baseStart, baseEnd);
+                const original = {...member};
+                original.role = formatTimeframe("/" + firstEnd, baseStart, baseEnd);
+
+                const reappearing = {...member};
+                reappearing.role = formatTimeframe(secondStart + "/", baseStart, baseEnd);
+
+                relation.members.push(reappearing);
+                Object.assign(member, original);
+            } else {
+                member.role = formatTimeframe(member.role, baseStart, baseEnd);
+            }
         }
     }
 
-    let polygons = makeMultipolygons(filterRelations(toTimestamp(formatStartDate("1903"), "+08")));
+    let polygons = makeMultipolygons(filterRelations(toTimestamp(formatStartDate("1877"), "+08")));
 
     const geoJSONData = {type: "FeatureCollection", features: polygons.map(item => ({type: "Feature", properties: {name: item.name, color: item.color}, geometry: item.geometry}))};
 
     new GeoJSON(geoJSONData, {style: feature => ({color: feature.properties.color, weight: 2, fillColor: feature.properties.color, fillOpacity: 0.3})}).addTo(map);
-
-    console.log("done.");
 
     function makeMultipolygons(relations) {
         return relations.map(item => {
@@ -56,6 +64,24 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
 
             const polygons = polygonizer.getPolygons();
             const iterator = polygons.iterator();
+
+            const dangles = polygonizer.getDangles();
+            
+            // const dangleIterator = dangles.iterator();
+            // const dangleGeometries = [];
+
+            // while (dangleIterator.hasNext()) {
+            //     dangleGeometries.push(geoJSONWriter.write(dangleIterator.next()));
+            // }
+
+            // const dangleGeoJSON = {
+            //     type: "GeometryCollection",
+            //     geometries: dangleGeometries
+            // };
+
+            // new GeoJSON(dangleGeoJSON, {
+            //     style: {color: "red", weight: 3}
+            // }).addTo(map);
 
             const coordinates = [];
 
@@ -101,7 +127,6 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
             }
             validRelations.push({relation: relation, name: relation.tags["name"], color: relation.tags["colour"], ways: validWays});
         }
-
         return validRelations
     }
 

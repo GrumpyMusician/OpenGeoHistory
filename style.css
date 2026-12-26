@@ -1,0 +1,16 @@
+html {
+    overflow: hidden;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+}
+
+#time-container {
+    position: fixed;
+    bottom: 0rem;
+    right: 1rem;
+    z-index: 40;
+    max-width: 350px;
+}
+

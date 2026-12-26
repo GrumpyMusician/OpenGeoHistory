@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="5280"
+   height="830"
+   viewBox="0 0 3300 518.75"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="logo.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.2866211"
+     inkscape:cx="2459.6933"
+     inkscape:cy="198.86882"
+     inkscape:window-width="2560"
+     inkscape:window-height="1476"
+     inkscape:window-x="-12"
+     inkscape:window-y="-12"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <title
+     id="title1">sextant</title>
+  <path
+     fill="currentColor"
+     d="M 11.122354,86.035027 182.39664,12.631765 329.20316,86.035027 483.42341,19.947624 c 8.07717,-3.462494 17.06185,2.467133 17.05403,11.255167 V 428.58358 L 329.20316,501.98684 182.39664,428.58358 28.176373,494.67098 c -8.077172,3.46248 -17.061839,-2.46714 -17.054019,-11.25517 z"
+     id="path1-7"
+     style="fill:#00808f;fill-opacity:0.686301;stroke-width:24.4677"
+     sodipodi:nodetypes="ccccccccccc" />
+  <path
+     fill="currentColor"
+     d="M 182.39664,12.631765 329.20316,86.035027 V 501.98684 L 182.39664,428.58358 Z"
+     id="path2"
+     style="fill:#00808f;fill-opacity:0.686301;stroke-width:24.4677"
+     sodipodi:nodetypes="ccccc" />
+  <path
+     fill="currentColor"
+     d="m 159.29529,262.28696 -11.19017,3.14267 3.8846,13.82854 c -2.98319,3.82906 -4.77181,8.63444 -4.77181,13.86341 0.005,7.84022 4.04732,14.94819 10.41532,19.02522 h 29.15189 l -0.92594,-3.13041 a 22.59987,22.59987 0 0 0 6.56041,-15.89417 c 0,-11.12881 -8.04747,-20.37216 -18.63908,-22.24601 l 7.87961,28.05418 -11.18887,3.14268 -8.47173,-30.16115 -2.70423,-9.62431 z m -16.81948,49.12438 c -9.30725,7.63615 -21.59642,19.80716 -31.02445,26.32819 l 6.68761,23.80994 -10.00979,2.81079 c -0.16594,0.86652 -0.41325,1.73179 -0.77163,2.59188 l -44.526245,58.55303 c -5.067534,-3.90332 -7.993892,-0.4236 -10.468904,2.54797 A 179.50754,179.50754 0 0 1 29.573342,404.18573 l -16.604454,16.21703 c 37.073476,45.60655 93.598312,74.79136 156.849542,74.79136 9.1071,0 18.07086,-0.61858 26.86155,-1.79054 l -5.75519,-19.80653 a 17.434185,17.434185 0 0 1 -1.2288,-2.74233 181.44466,181.44466 0 0 1 -19.87819,1.09318 c -38.36619,0 -73.87317,-12.02959 -102.968889,-32.52896 l 20.175865,-26.53225 c 17.946874,12.43832 38.815594,20.94685 61.358004,24.28194 a 17.317958,17.317958 0 0 0 16.70454,12.83672 17.317958,17.317958 0 0 0 16.36876,-11.72287 145.93059,145.93059 0 0 0 6.9769,-0.7232 c -1.07833,-3.77094 -2.16442,-7.54189 -3.25179,-11.31284 a 131.72495,131.72495 0 0 1 -3.90656,0.39001 17.305044,17.305044 0 0 0 -2.0469,-3.90398 l 2.66678,-7.84343 c -4.26168,-14.6641 -8.57632,-29.32364 -12.89226,-43.98323 h -6.48293 l -4.51351,46.00689 a 17.317958,17.317958 0 0 0 -8.67385,8.65767 C 129.03212,422.46192 110.24195,414.80832 94.026871,403.6795 l 52.186319,-68.62483 v -19.02329 a 34.86837,34.86837 0 0 1 -3.73865,-4.62004 z m 85.27641,2.02753 v 50.36541 h 11.44524 v -50.36541 z m -38.92018,4.51997 v 41.32547 h 27.29741 v -41.32547 z m 61.98821,0 v 41.32547 h 19.37132 v -41.32547 z m -92.98233,5.81138 v 29.7027 h 19.37132 v -29.7027 z m -60.858213,0.7684 -11.188232,3.14269 11.174017,39.7861 11.190168,-3.14268 -5.36716,-19.10851 -0.97308,-3.46554 -4.834426,-17.2114 z m 184.834653,3.75159 v 20.66274 h 27.76555 v -20.66274 z m -102.04423,42.61689 24.09275,82.25579 -5.25609,9.86 11.83589,40.71205 40.21034,-13.30164 -13.20804,-40.24326 -11.17272,-4.60392 -22.09944,-74.68031 h -24.4014 z m 41.84334,4.51999 21.57125,29.8738 a 133.66209,133.66209 0 0 1 -15.46671,8.70546 6296.9696,6296.9696 0 0 1 3.30798,11.25344 145.54315,145.54315 0 0 0 18.93223,-10.57674 l 19.50433,27.01009 a 178.53897,178.53897 0 0 1 -20.15263,11.6951 c 2.65775,7.30815 5.00426,14.74158 7.34691,22.17628 a 202.88226,202.88226 0 0 0 53.28855,-36.96305 l -14.76093,-17.86939 a 178.86182,178.86182 0 0 1 -11.88432,10.67358 c -1.87384,-2.09015 -5.54794,-3.43001 -8.03586,-1.53033 l -39.31538,-54.44889 h -14.33478 z"
+     id="path1"
+     style="fill:#ffdd55;fill-opacity:1;stroke-width:0.64589;stroke-dasharray:none" />
+  <metadata
+     id="metadata2">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>sextant</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <text
+     xml:space="preserve"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
+     x="588.79169"
+     y="380.87643"
+     id="text2"
+     transform="scale(0.98968031,1.0104273)"><tspan
+       id="tspan2"
+       x="588.79169"
+       y="380.87643"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000b2b;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
+       sodipodi:role="line">OPENGEOHISTORY</tspan></text>
+</svg>
