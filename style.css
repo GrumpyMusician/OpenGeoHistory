@@ -14,3 +14,6 @@ html::-webkit-scrollbar {
     max-width: 350px;
 }
 
+#date-display {
+    padding-top: 12px;
+}

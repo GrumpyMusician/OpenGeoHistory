@@ -1,3 +1,5 @@
+import { updateMap } from "./map.js";
+
 const slider = document.getElementById("dateSlider");
 const dateDisplay = document.getElementById("date-display");
 
@@ -18,7 +20,12 @@ slider.addEventListener("change", (event) => {
 });
 
 function updateDate(minutes) {
-    const date = new Date(START_DATE + minutes * MINUTE);
+    const timestamp = START_DATE + minutes * MINUTE;
+    const date = new Date(timestamp);
 
     dateDisplay.textContent = date.toISOString().replace("T", " ").slice(0, 16);
+
+    if (typeof updateMap === "function") {
+        updateMap(timestamp);
+    }
 }

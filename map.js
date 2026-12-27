@@ -1,5 +1,7 @@
 import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
 
+export let updateMap = null;
+
 const geoJSONReader = new jsts.io.GeoJSONReader();
 const geoJSONWriter = new jsts.io.GeoJSONWriter();
 
@@ -34,10 +36,12 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
                 const [firstEnd, secondStart] = timeframe.split(";");
 
                 const original = {...member};
-                original.role = formatTimeframe("/" + firstEnd, baseStart, baseEnd);
+                original.role = formatTimeframe(firstEnd, baseStart, baseEnd);
 
                 const reappearing = {...member};
                 reappearing.role = formatTimeframe(secondStart + "/", baseStart, baseEnd);
+
+                console.log(original.role, reappearing.role);
 
                 relation.members.push(reappearing);
                 Object.assign(member, original);
@@ -47,11 +51,42 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         }
     }
 
-    let polygons = makeMultipolygons(filterRelations(toTimestamp(formatStartDate("1877"), "+08")));
+    const historicalLayer = new GeoJSON(null, {style: feature => ({color: feature.properties.color, weight: 2, fillColor: feature.properties.color, fillOpacity: 0.3})}).addTo(map);
+    const errorLayer = {
+        dangles: new GeoJSON(null, {
+            style: { color: "#EF4444", weight: 4 }
+        }).addTo(map),
 
-    const geoJSONData = {type: "FeatureCollection", features: polygons.map(item => ({type: "Feature", properties: {name: item.name, color: item.color}, geometry: item.geometry}))};
+        cutEdges: new GeoJSON(null, {
+            style: { color: "#F59E0B", weight: 4 }
+        }).addTo(map),
 
-    new GeoJSON(geoJSONData, {style: feature => ({color: feature.properties.color, weight: 2, fillColor: feature.properties.color, fillOpacity: 0.3})}).addTo(map);
+        invalidRings: new GeoJSON(null, {
+            style: { color: "#A855F7", weight: 4 }
+        }).addTo(map)
+    };
+
+    updateMap = function(newTime) {
+        historicalLayer.clearLayers();
+        for (const layer of Object.values(errorLayer)) {
+            layer.clearLayers();
+        }
+
+        const polygons = makeMultipolygons(filterRelations(newTime));
+        
+        historicalLayer.addData({
+            type: "FeatureCollection",
+            features: polygons.map(item => ({
+                type: "Feature",
+                properties: {
+                    name: item.name,
+                    color: item.color
+                },
+                geometry: item.geometry
+            }))
+        });        
+    }
+
 
     function makeMultipolygons(relations) {
         return relations.map(item => {
@@ -65,23 +100,32 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
             const polygons = polygonizer.getPolygons();
             const iterator = polygons.iterator();
 
-            const dangles = polygonizer.getDangles();
-            
-            // const dangleIterator = dangles.iterator();
-            // const dangleGeometries = [];
+            const diagnostics = [
+                [polygonizer.getDangles(), errorLayer.dangles],
+                [polygonizer.getCutEdges(), errorLayer.cutEdges],
+                [polygonizer.getInvalidRingLines(), errorLayer.invalidRings]
+            ];
 
-            // while (dangleIterator.hasNext()) {
-            //     dangleGeometries.push(geoJSONWriter.write(dangleIterator.next()));
-            // }
+            for (const [geometries, layer] of diagnostics) {
+                const iterator = geometries.iterator();
+                const features = [];
 
-            // const dangleGeoJSON = {
-            //     type: "GeometryCollection",
-            //     geometries: dangleGeometries
-            // };
+                while (iterator.hasNext()) {
+                    features.push({
+                        type: "Feature",
+                        properties: {
+                            relation: item.name,
+                            relationId: item.relation.id
+                        },
+                        geometry: geoJSONWriter.write(iterator.next())
+                    });
+                }
 
-            // new GeoJSON(dangleGeoJSON, {
-            //     style: {color: "red", weight: 3}
-            // }).addTo(map);
+                layer.addData({
+                    type: "FeatureCollection",
+                    features: features
+                });
+            }
 
             const coordinates = [];
 
