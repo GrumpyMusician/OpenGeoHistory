@@ -12,7 +12,7 @@ const query = `
     [out:json][timeout:60];
     (
         relation["boundary"="administrative"]["start_date"];
-        relation["boundary:historical"="administrative"];
+        relation["boundary:historical"="administrative"]["start_date"]["end_date"];
     );
     out geom;
 `;
@@ -21,11 +21,12 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
     for (const relation of osmData.elements) {
         if (relation.type !== "relation") continue;
 
-        let baseStart = relation.tags["start_date"] ?? null;
-        let baseEnd = relation.tags["end_date"] ?? null;
+        let baseStart = relation.tags["start_date"];
 
         if (relation.tags["boundary"] === "administrative") {
             baseEnd = String(new Date().getFullYear() + 1);
+        } else {
+            let baseEnd = relation.tags["end_date"];
         }
 
         if (!isISOCompliant(baseStart) || !isISOCompliant(baseEnd)) continue;
@@ -36,8 +37,6 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         relation.tags["timezone"] = relation.tags["timezone"] ?? "+0";
         relation.tags["name"] = relation.tags["name"] ?? "";
         relation.tags["colour"] = relation.tags["colour"] ?? "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
-
-        if (baseStart === null || baseEnd === null) continue;
 
         for (const member of relation.members) {
             if (member.type !== "way") continue;
