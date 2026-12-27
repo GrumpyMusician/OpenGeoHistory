@@ -7,7 +7,7 @@ Starting dates with shorthand will default to the earliest possible combination 
 Ending dates with shorthand will default to the latest possible combination (e.g., `1999` will be `1999-12-31T23:59`).  
 
 #### Tagging a Relation
-Territories that still exist must be tagged with `boundary=administrative` with a valid `start_date` tag.
+Territories that still exist must be tagged with `boundary=administrative` with a valid `start_date` tag.  
 Territories that no longer exist must be tagged with `boundary:historical=adminstrative` with a valid `start_date` and `end_date` tag.
 
 All territories may apply optional tags:
