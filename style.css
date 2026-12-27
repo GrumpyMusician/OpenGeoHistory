@@ -14,6 +14,16 @@ html::-webkit-scrollbar {
     max-width: 350px;
 }
 
+#load-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    max-width: 350px;
+    width: 100%; /* Ensures it shrinks properly on screens narrower than 350px */
+}
+
 #date-display {
     padding-top: 12px;
 }

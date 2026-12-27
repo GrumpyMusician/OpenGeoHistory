@@ -10,7 +10,10 @@ new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZ
 
 const query = `
     [out:json][timeout:60];
-    relation["boundary:historical"="administrative"];
+    (
+        relation["boundary"="administrative"]["start_date"];
+        relation["boundary:historical"="administrative"];
+    );
     out geom;
 `;
 
@@ -20,7 +23,16 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
 
         let baseStart = relation.tags["start_date"] ?? null;
         let baseEnd = relation.tags["end_date"] ?? null;
+
+        if (relation.tags["boundary"] === "administrative") {
+            baseEnd = String(new Date().getFullYear() + 1);
+        }
+
+        if (!isISOCompliant(baseStart) || !isISOCompliant(baseEnd)) continue;
         
+        relation.tags["start_date"] = formatStartDate(baseStart);
+        relation.tags["end_date"] = formatEndDate(baseEnd);
+
         relation.tags["timezone"] = relation.tags["timezone"] ?? "+0";
         relation.tags["name"] = relation.tags["name"] ?? "";
         relation.tags["colour"] = relation.tags["colour"] ?? "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
@@ -39,9 +51,7 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
                 original.role = formatTimeframe(firstEnd, baseStart, baseEnd);
 
                 const reappearing = {...member};
-                reappearing.role = formatTimeframe(secondStart + "/", baseStart, baseEnd);
-
-                console.log(original.role, reappearing.role);
+                reappearing.role = formatTimeframe(secondStart, baseStart, baseEnd);
 
                 relation.members.push(reappearing);
                 Object.assign(member, original);
@@ -66,7 +76,9 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         }).addTo(map)
     };
 
-    updateMap = function(newTime) {
+    document.getElementById("load-container").classList.add("is-hidden");
+
+    updateMap = function(newTime){
         historicalLayer.clearLayers();
         for (const layer of Object.values(errorLayer)) {
             layer.clearLayers();
@@ -87,6 +99,28 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         });        
     }
 
+    function isISOCompliant(date) {
+        if (typeof date !== "string") return false;
+
+        const match = date.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2}))?)?)?$/);
+
+        if (!match) return false;
+
+        const [, year, month, day, hour, minute] = match;
+
+        if (month && (+month < 1 || +month > 12)) return false;
+
+        if (day) {
+            const daysInMonth = new Date(+year, +month, 0).getDate();
+            if (+day < 1 || +day > daysInMonth) return false;
+        }
+
+        if (hour !== undefined && (+hour > 23 || +minute > 59)) {
+            return false;
+        }
+
+        return true;
+    }
 
     function makeMultipolygons(relations) {
         return relations.map(item => {
@@ -176,7 +210,17 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
 
     function toTimestamp(date, timezone) {
         if (!date) return null;
-        return Date.parse(date + ":00Z") - (Number(timezone) * 3600000);
+
+        const offset = timezone.match(/^([+-])(\d{1,2})(?::(\d{2}))?$/);
+        if (!offset) return NaN;
+
+        const sign = offset[1] === "+" ? 1 : -1;
+        const hours = Number(offset[2]);
+        const minutes = Number(offset[3] ?? 0);
+
+        const offsetMinutes = sign * (hours * 60 + minutes);
+
+        return Date.parse(date + ":00Z") - offsetMinutes * 60000;
     }
 
     function formatStartDate(date){
