@@ -23,6 +23,12 @@ Start dates may be ommitted if the way was a part of the territory from the very
 End dates may be ommitted if the way was a part of the territory to the very end (e.g., `YYYY-MM-DDThh:mm/`). Slashes must be used.  
 The whole role may be ommitted if the way was always part of the territory (e.g., `` or `/`).  
 
+#### Behaviors of a Relation
+All ways should be tagged such that at all times relations should form a multipolygon. Please consult relations `608130`, `608129`, and `608128` as examples. Relations that may end up with broken multipolygons will have red, yellow, or purple highlighting on the map:
+- RED: Dangling ways.
+- YELLOW: Cut edges.
+- PURPLE: Invalid Rings.
+
 #### Interactions with JOSM
 `boundary:historical` is not rendered on JOSM as OSM is not geared for historical relations. To render these boundaries, paste ``https://raw.githubusercontent.com/GrumpyMusician/OpenGeoHistory/refs/heads/main/josmstyle.mapcss`` into Map Styling in JOSM. The result should be a red dot-dash pattern.
   
