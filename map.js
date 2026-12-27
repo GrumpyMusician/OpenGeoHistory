@@ -22,11 +22,12 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         if (relation.type !== "relation") continue;
 
         let baseStart = relation.tags["start_date"];
-
+        let baseEnd;
+        
         if (relation.tags["boundary"] === "administrative") {
             baseEnd = String(new Date().getFullYear() + 1);
         } else {
-            let baseEnd = relation.tags["end_date"];
+            baseEnd = relation.tags["end_date"];
         }
 
         if (!isISOCompliant(baseStart) || !isISOCompliant(baseEnd)) continue;
