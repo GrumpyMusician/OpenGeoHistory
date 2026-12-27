@@ -24,5 +24,6 @@ End dates may be ommitted if the way was a part of the territory to the very end
 The whole role may be ommitted if the way was always part of the territory (e.g., `` or `/`).  
 
 #### Interactions with JOSM
-`boundary:historical` is not rendered on JOSM as OSM is not geared for historical relations. To render some sort of style, paste ``https://raw.githubusercontent.com/GrumpyMusician/OpenGeoHistory/refs/heads/main/josmstyle.mapcss`` into Map Styling in JOSM.
+`boundary:historical` is not rendered on JOSM as OSM is not geared for historical relations. To render these boundaries, paste ``https://raw.githubusercontent.com/GrumpyMusician/OpenGeoHistory/refs/heads/main/josmstyle.mapcss`` into Map Styling in JOSM. The result should be a red dot-dash pattern.
+  
 <img width="1603" height="1370" alt="Screenshot 2026-12-24 084937" src="https://github.com/user-attachments/assets/bab593ec-c170-4c4e-9683-e521eb9b98ac" />
