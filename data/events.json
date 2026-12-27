@@ -1,0 +1,24 @@
+
+[
+  {
+    "id": "EVT-0001",
+    "date": "1987-06-15",
+    "end_date": null,
+    "title": "Example event title",
+    "description": "Replace this sample record with a real event. This entry demonstrates the format used by the OpenGeoHistory events database.",
+    "countries": [
+      "Example country"
+    ],
+    "tags": [
+      "politics",
+      "example"
+    ],
+    "importance": 2,
+    "sources": [
+      {
+        "label": "Example source",
+        "url": "https://example.com"
+      }
+    ]
+  }
+]
