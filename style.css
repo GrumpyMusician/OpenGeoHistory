@@ -27,3 +27,16 @@ html::-webkit-scrollbar {
 #date-display {
     padding-top: 12px;
 }
+
+.country-label {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+
+    color: white;
+    -webkit-text-stroke: 4px white;
+    paint-order: stroke fill;
+}

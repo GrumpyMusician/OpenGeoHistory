@@ -61,7 +61,26 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
         }
     }
 
-    const historicalLayer = new GeoJSON(null, {style: feature => ({color: feature.properties.color, weight: 2, fillColor: feature.properties.color, fillOpacity: 0.3})}).addTo(map);
+    const historicalLayer = new GeoJSON(null, {
+        style: feature => ({
+            color: feature.properties.color,
+            weight: 2,
+            fillColor: feature.properties.color,
+            fillOpacity: 0.3
+        }),
+        onEachFeature: (feature, layer) => {
+            layer.bindTooltip(feature.properties.name, {
+                permanent: true,
+                direction: "center",
+                className: "country-label"
+            });
+
+            layer.on("tooltipopen", event => {
+                event.tooltip.getElement().style.color = feature.properties.color;
+            });
+        }
+    }).addTo(map);
+
     const errorLayer = {
         dangles: new GeoJSON(null, {
             style: { color: "#EF4444", weight: 4 }
