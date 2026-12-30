@@ -21,7 +21,7 @@ The role of each way will indicate the timespan of which the way has existed wit
 
 Start dates may be ommitted if the way was a part of the territory from the very beginning (e.g., `/YYYY-MM-DDThh:mm`). Slashes must be used.  
 End dates may be ommitted if the way was a part of the territory to the very end (e.g., `YYYY-MM-DDThh:mm/`). Slashes must be used.  
-The whole role may be ommitted if the way was always part of the territory (e.g., `` or `/`).  
+The whole role may be ommitted if the way was always part of the territory (e.g., ` ` or `/`).  
 
 #### Behaviors of a Relation
 All ways should be tagged such that at all times relations should form a multipolygon. Please consult relations `608130`, `608129`, and `608128` as examples. Relations that may end up with broken multipolygons will have red, yellow, or purple highlighting on the map:
