@@ -29,6 +29,10 @@
     padding-bottom: 12px;
 }
 
+#load-display {
+    padding-bottom: 10px;
+}
+
 .country-label {
     background: transparent;
     border: none;
@@ -40,4 +44,26 @@
     color: white;
     -webkit-text-stroke: 4px white;
     paint-order: stroke fill;
+}
+
+#load-container {
+    position: fixed;
+    z-index: 50;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 440px;
+    max-width: 90vw;
+}
+
+#loading-updates {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    resize: none;
+    box-shadow: none;
+}
+
+#loading-updates:focus {
+    box-shadow: none;
 }
