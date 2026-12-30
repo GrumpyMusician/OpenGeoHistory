@@ -1,4 +1,5 @@
 import { updateMap } from "./map.js";
+import {clear} from 'idb-keyval';
 
 const slider = document.getElementById("dateSlider");
 const dateDisplay = document.getElementById("date-display");
@@ -28,4 +29,15 @@ function updateDate(minutes) {
     if (typeof updateMap === "function") {
         updateMap(timestamp);
     }
+}
+
+
+
+document.getElementById("clear-cache").addEventListener("click", async () => {
+    await clearCache();
+});
+
+async function clearCache() {
+    await clear();
+    window.location.reload();
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/style.css">
 
     <script src="https://unpkg.com/jsts@2.12.1/dist/jsts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/toolcool-range-slider/dist/toolcool-range-slider.min.js"></script>
@@ -14,41 +14,50 @@
     {
         "imports": {
             "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js",
-            "osmtogeojson": "https://esm.sh/osmtogeojson@3.0.0-beta.5"
+            "osmtogeojson": "https://esm.sh/osmtogeojson@3.0.0-beta.5",
+            "idb-keyval": "https://cdn.jsdelivr.net/npm/idb-keyval/+esm"
         }
     }
     </script>
 
+    <script type = "module" src = "scripts/map.js"></script>
+    <script type = "module" src = "scripts/slider.js"></script>
+
     <title>OpenGeoHistory</title>
 
 </head>
-<body>
+<body id = "index">
     <nav class="navbar" role="navigation" aria-label="main navigation">
         <div class="navbar-brand">
-            <a class="navbar-item">
-            <img src="logo.svg" alt="Your Brand Logo"> <!--Crappy logo, fix this-->
+            <a class="navbar-item" href = "/index">
+            <img src="logo.svg">
             </a>
         </div>
+        <a class="navbar-item has-background-primary" href="/index">
+            Map
+        </a>
+        <a class="navbar-item" href="/events">
+            Events
+        </a>
         <div class="navbar-end">
             <div class="navbar-item">
                 Made with ❤️ and ☕ by ParrotMan
             </div>
         </div>
     </nav>
+
     <div id="map" style="height: 93vh"></div>
-	<script type = "module" src = "map.js"></script>
-    
+	
     <div class="box" id = "time-container">
         <toolcool-range-slider id="dateSlider" min="0" max="100" value="100" step="1"></toolcool-range-slider>
         <p id = "date-display"></p>
+        <button class="button is-primary is-small" id="clear-cache">Clear Cache</button>
     </div>
 
-    <div class="box" id = "load-container">
+    <div class="box is-hidden" id = "load-container">
         <p>Loading... please be patient!</p>
         <br/>
         <p>Once finished loading, please manipulate the scrollbar.</p>
     </div>
-
-    <script type = "module" src = "slider.js"></script>
 </body>
 </html>

@@ -1,4 +1,7 @@
 import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
+import {get, set} from 'idb-keyval';
+
+const CACHE_KEY = "ogf-data";
 
 export let updateMap = null;
 
@@ -17,7 +20,26 @@ const query = `
     out geom;
 `;
 
-fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', body: query}).then(res => res.json()).then(osmData => {
+get(CACHE_KEY).then(async cachedData => {
+    let osmData;
+
+    if (cachedData) {
+        osmData = cachedData;
+    } else {
+        document.getElementById("load-container").classList.remove("is-hidden");
+        document.getElementById('index').inert = true;
+
+        const response = await fetch(
+            'https://overpass.opengeofiction.net/api/interpreter',
+            { method: 'POST', body: query }
+        );
+
+        osmData = await response.json();
+
+        await set(CACHE_KEY, osmData);
+        document.getElementById('index').inert = false;
+    }
+
     for (const relation of osmData.elements) {
         if (relation.type !== "relation") continue;
 
@@ -95,7 +117,14 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
 
     document.getElementById("load-container").classList.add("is-hidden");
 
+    mapUpdate("");
+
+    // Yummy spaghetti code :)
     updateMap = function(newTime){
+        mapUpdate(newTime);
+    }
+
+    function mapUpdate(newTime){
         historicalLayer.clearLayers();
         for (const layer of Object.values(errorLayer)) {
             layer.clearLayers();
@@ -113,7 +142,7 @@ fetch('https://overpass.opengeofiction.net/api/interpreter', {method: 'POST', bo
                 },
                 geometry: item.geometry
             }))
-        });        
+        });
     }
 
     function isISOCompliant(date) {

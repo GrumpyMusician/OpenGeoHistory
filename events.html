@@ -7,28 +7,28 @@
     <meta name="description" content="Browse historical events across OpenGeoFiction.">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="events.css">
+    <link rel="stylesheet" href="styles/style.css">
 
-    <title>OpenGeoHistory | Events</title>
+    <title>Events</title>
 </head>
 <body class="events-page">
 
     <nav class="navbar" role="navigation" aria-label="main navigation">
         <div class="navbar-brand">
-            <a class="navbar-item" href="index.html">
-                <img src="logo.svg" alt="OpenGeoHistory logo">
-                <strong class="brand-name">OpenGeoHistory</strong>
+            <a class="navbar-item" href = "/index">
+            <img src="logo.svg">
             </a>
         </div>
-
+        <a class="navbar-item" href="/index">
+            Map
+        </a>
+        <a class="navbar-item has-background-primary" href="/events">
+            Events
+        </a>
         <div class="navbar-end">
-            <a class="navbar-item" href="index.html">
-                Historical map
-            </a>
-            <a class="navbar-item is-active" href="events.html" aria-current="page">
-                Events
-            </a>
+            <div class="navbar-item">
+                Made with ❤️ and ☕ by ParrotMan
+            </div>
         </div>
     </nav>
 
@@ -125,7 +125,7 @@
         </div>
     </main>
 
-    <script type="module" src="events.js"></script>
+    <script type="module" src="scripts/events.js"></script>
 
 </body>
 </html>
