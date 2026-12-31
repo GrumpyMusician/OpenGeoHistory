@@ -25,6 +25,15 @@ Start dates may be ommitted if the way was a part of the territory from the very
 End dates may be ommitted if the way was a part of the territory to the very end (e.g., `YYYY-MM-DDThh:mm/`). Slashes must be used.  
 The whole role may be ommitted if the way was always part of the territory (e.g., ` ` or `/`).  
 
+#### Events
+Events must are nodes and must be within a relation and must have a `name` and `description` tag. The location of the node must most relevant to the event. The role of the node will also indicate the timespan of its duration, and follows the same conventions as ways (read above.)  
+
+Text limits on `description`: Should the 255 character limit for `description` become a problem, use `description:1`, `description:2`, and so on until all the text can be displayed. It is advisable to keep the description short, however.
+
+There are also optional tags:
+- `render`: Decides if the event will be rendered inside of the OpenGeoHistory website. Default is `yes`.
+- `tag`: Filterable tag on the website. Multiple tags may be applied at once, seperated by a semicolon.
+
 #### Behaviors of a Relation
 All ways should be tagged such that at all times relations should form a multipolygon. Please consult relations `608130`, `608129`, and `608128` as examples. Relations that may end up with broken multipolygons will have red, yellow, or purple highlighting on the map:
 - RED: Dangling ways.
