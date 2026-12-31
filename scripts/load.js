@@ -1,14 +1,20 @@
 import { get, set } from 'idb-keyval';
 
-const CACHE_KEY = "ogf-data";
+const ADMIN_CACHE_KEY = "ogf-admin";
+const EVENT_CACHE_KEY = "ogf-events";
 
 const query = `
     [out:json][timeout:60];
+
     (
         relation["boundary"="administrative"]["start_date"];
         relation["boundary:historical"="administrative"]["start_date"]["end_date"];
-    );
-    out geom;
+    )->.relations;
+
+    .relations out geom;
+
+    node(r.relations)["name"][~"^description(:[0-9]+)?$"~".+"];
+    out body;
 `;
 
 export async function loadOSMData() {
@@ -18,10 +24,11 @@ export async function loadOSMData() {
     const display = document.getElementById("load-display");
 
     try {
-        let osmData = await get(CACHE_KEY);
+        let osmData = await get(ADMIN_CACHE_KEY);
+        let eventData = await get(EVENT_CACHE_KEY);
 
-        if (osmData) {
-            return osmData;
+        if (osmData && eventData) {
+            return { osmData, eventData };
         }
 
         container.classList.remove("is-hidden");
@@ -45,29 +52,38 @@ export async function loadOSMData() {
         await log("DOWNLOAD COMPLETE.");
         await log("READING RESPONSE DATA...");
 
-        osmData = await response.json();
+        const rawData = await response.json();
 
-        await log(`RECEIVED ${osmData.elements.length} ELEMENTS.`);
+        const relations = rawData.elements.filter(
+            element => element.type === "relation"
+        );
+
+        const nodes = rawData.elements.filter(
+            element => element.type === "node"
+        );
+
+        await log(`RECEIVED ${rawData.elements.length} ELEMENTS.`);
         await log("RESPONSE PREVIEW:");
 
-        await log(JSON.stringify(osmData.elements.slice(0, 2), null, 2));
-
-        await log(`RECEIVED ${osmData.elements.length} ELEMENTS.`);
+        await log(JSON.stringify(rawData.elements.slice(0, 2), null, 2));
         await log("PROCESSING ADMINISTRATIVE BOUNDARIES...");
 
-        osmData = await processOSMData(osmData);
+        osmData = await processOSMData({ elements: relations });
+        eventData = await processEventData(nodes, osmData.elements);
 
         await log("BOUNDARY PROCESSING COMPLETE.");
         await log("SAVING LOCAL CACHE...");
 
-        await set(CACHE_KEY, osmData);
+        await set(ADMIN_CACHE_KEY, osmData);
+        await set(EVENT_CACHE_KEY, eventData);
 
-        await log("CACHE SAVED.");
+        await log("ADMINISTRATIVE CACHE SAVED.");
+        await log("EVENT CACHE SAVED.");
         await log("INITIALIZATION COMPLETE.");
 
         display.textContent = "Data loaded successfully.";
 
-        return osmData;
+        return { osmData, eventData };
 
     } catch (error) {
         display.textContent = "Failed to load data.";
@@ -192,6 +208,96 @@ async function processOSMData(osmData) {
     await log("PROCESSING COMPLETE.");
 
     return osmData;
+}
+
+async function processEventData(nodes, relations) {
+    const events = [];
+
+    let processed = 0;
+    let rejected = 0;
+
+    // Build node-to-relation lookup.
+    const relationLookup = new Map();
+
+    for (const relation of relations) {
+        for (const member of relation.members) {
+            if (member.type !== "node") continue;
+
+            if (!relationLookup.has(member.ref)) {
+                relationLookup.set(member.ref, []);
+            }
+
+            relationLookup.get(member.ref).push({ relation, role: member.role });
+        }
+    }
+
+    await log(`FOUND ${nodes.length} EVENT NODES.`);
+    await log("BEGINNING EVENT PROCESSING...");
+
+    for (const node of nodes) {
+        const tags = node.tags ?? {};
+
+        const parentRelations = relationLookup.get(node.id);
+
+        if (!parentRelations?.length) {
+            rejected++;
+            continue;
+        }
+        
+        const descriptions = Object.entries(tags)
+            .filter(([key]) => /^description(?::\d+)?$/.test(key))
+            .sort(([a], [b]) => {
+                const getOrder = key =>
+                    key === "description" ? 0 : Number(key.split(":")[1]);
+
+                return getOrder(a) - getOrder(b);
+            })
+            .map(([, value]) => String(value).trim())
+            .filter(Boolean);
+
+        const description = descriptions.join("\n\n");
+
+        if (!tags.name || !description) {
+            rejected++;
+            continue;
+        }
+
+        for (const parent of parentRelations) {
+            const relation = parent.relation;
+            const [rawStart, rawEnd] = parent.role.split("/");
+
+            const startDate = formatStartDate(rawStart);
+            const endDate = rawEnd ? formatEndDate(rawEnd) : null;
+
+            events.push({
+                id: node.id,
+                lat: node.lat,
+                lon: node.lon,
+                name: tags.name,
+                description,
+                start_date: startDate,
+                end_date: endDate,
+                timezone: relation.tags.timezone,
+                relation_id: relation.id,
+                relation_name: relation.tags.name,
+                relation_color: relation.tags.colour,
+                render: tags.render ?? null,
+                tag: tags.tag ?? null
+            });
+        }
+
+        processed++;
+        await log(`    PROCESSED: ${tags.name}`);
+    }
+
+    await log("--------------------------------");
+    await log("EVENT PROCESSING SUMMARY");
+    await log(`SUCCESSFUL: ${processed}`);
+    await log(`REJECTED: ${rejected}`);
+    await log(`TOTAL: ${nodes.length}`);
+    await log("PROCESSING COMPLETE.");
+
+    return { elements: events };
 }
 
 function isISOCompliant(date) {

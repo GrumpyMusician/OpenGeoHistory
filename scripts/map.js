@@ -1,4 +1,4 @@
-import {LeafletMap, TileLayer, GeoJSON} from 'leaflet';
+import {LeafletMap, TileLayer, GeoJSON, CircleMarker} from 'leaflet';
 import {loadOSMData} from './load.js';
 
 export let updateMap = null;
@@ -10,7 +10,7 @@ const map = new LeafletMap('map').setView([37, 128], 6);
 new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://opengeofiction.net/">OpenGeofiction Contributers</a>'}).addTo(map);
 
 
-loadOSMData().then(osmData => {
+loadOSMData().then(({ osmData, eventData }) => {
     const historicalLayer = new GeoJSON(null, {
         style: feature => ({
             color: feature.properties.color,
@@ -45,17 +45,31 @@ loadOSMData().then(osmData => {
         }).addTo(map)
     };
 
-    document.getElementById("load-container").classList.add("is-hidden");
+    const eventLayer = new GeoJSON(null, {
+        pointToLayer: (feature, latlng) => {
+            const marker = new CircleMarker(latlng, {
+                radius: 6,
+                color: "#FFFFFF",
+                weight: 1,
+                fillColor: feature.properties.relation_color,
+                fillOpacity: 1
+            });
 
+            marker.bindPopup(`
+                <strong>${feature.properties.name}</strong>
+                <p>${feature.properties.description}</p>
+            `);
+
+            return marker;
+        }
+    }).addTo(map);
+
+    updateMap = mapUpdate;
     mapUpdate(Date.now());
-
-    // Yummy spaghetti code :)
-    updateMap = function(newTime){
-        mapUpdate(newTime);
-    }
 
     function mapUpdate(newTime){
         historicalLayer.clearLayers();
+        eventLayer.clearLayers();
         for (const layer of Object.values(errorLayer)) {
             layer.clearLayers();
         }
@@ -71,6 +85,28 @@ loadOSMData().then(osmData => {
                     color: item.color
                 },
                 geometry: item.geometry
+            }))
+        });
+
+        const events = filterEvents(newTime);
+
+        eventLayer.addData({
+            type: "FeatureCollection",
+            features: filterEvents(newTime).map(event => ({
+                type: "Feature",
+                properties: {
+                    name: event.name,
+                    description: event.description,
+                    relation_id: event.relation_id,
+                    relation_name: event.relation_name,
+                    relation_color: event.relation_color,
+                    render: event.render,
+                    tag: event.tag
+                },
+                geometry: {
+                    type: "Point",
+                    coordinates: [event.lon, event.lat]
+                }
             }))
         });
     }
@@ -127,6 +163,18 @@ loadOSMData().then(osmData => {
         });
     }
 
+    function filterEvents(selectedDate) {
+        return eventData.elements.filter(event => {
+            const start = toTimestamp(event.start_date, event.timezone);
+            const end = toTimestamp(event.end_date, event.timezone);
+
+            if (start !== null && selectedDate < start) return false;
+            if (end !== null && selectedDate >= end) return false;
+
+            return true;
+        });
+    }
+
     function filterRelations(selectedDate){
         // Selected Date must be in date format (ms since 1970)
 
@@ -139,7 +187,7 @@ loadOSMData().then(osmData => {
             let end = toTimestamp(relation.tags["end_date"], timezone);
 
             if (start !== null && selectedDate < start) continue;
-            if (end !== null && selectedDate > end) continue;
+            if (end !== null && selectedDate >= end) continue;
 
             const validWays = [];
 
@@ -152,7 +200,7 @@ loadOSMData().then(osmData => {
                 end = toTimestamp(end, timezone);
 
                 if (start !== null && selectedDate < start) continue;
-                if (end !== null && selectedDate > end) continue;
+                if (end !== null && selectedDate >= end) continue;
 
                 validWays.push(member);
             }

@@ -51,7 +51,13 @@
 	
     <div class="box" id = "time-container">
         <toolcool-range-slider id="dateSlider" min="0" max="100" value="100" step="1"></toolcool-range-slider>
-        <p id = "date-display"></p>
+        
+        <div class="field">
+            <div class="control">
+                <input class="input is-small" type="datetime-local" id="date-input" step="60">
+            </div>
+        </div>
+
         <button class="button is-primary is-small" id="clear-cache">Clear Cache</button>
     </div>
 

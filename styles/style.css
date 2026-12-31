@@ -29,8 +29,9 @@
     padding-bottom: 12px;
 }
 
-#load-display {
-    padding-bottom: 10px;
+#date-input {
+    margin-top: 12px;
+    width: 180px;
 }
 
 .country-label {
