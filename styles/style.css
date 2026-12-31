@@ -41,3 +41,7 @@
     -webkit-text-stroke: 4px white;
     paint-order: stroke fill;
 }
+
+picture img {
+  display: block;
+}
