@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
     <link rel="stylesheet" href="styles/style.css">
 
+    <script type="importmap">
+    {
+        "imports": {
+            "idb-keyval": "https://cdn.jsdelivr.net/npm/idb-keyval/+esm"
+        }
+    }
+    </script>
+    
+    <script type="module" src="scripts/events.js"></script>
+
     <title>Events</title>
 </head>
 <body class="events-page">
@@ -36,9 +46,9 @@
         <div class="container is-max-desktop">
 
             <header class="events-header">
-                <p class="eyebrow">OPEN GEOFICTION · HISTORICAL DATABASE</p>
-                <h1 class="title is-2">Historical events</h1>
-                <p class="subtitle is-6">
+                <p class="eyebrow">OPENGEOFICTION · HISTORICAL DATABASE</p>
+                <h1 class="title is-2 my-2">Historical events</h1>
+                <p class="subtitle is-6 mb-4">
                     Explore events across countries and territories, one date at a time.
                 </p>
             </header>
@@ -110,7 +120,7 @@
                     <span id="results-count" class="tag is-light">Loading…</span>
                 </div>
 
-                <div id="events-list">
+                <div id="events-list" class = "mt-4">
                     <div class="notification is-light">
                         Loading historical events…
                     </div>
@@ -118,14 +128,11 @@
 
             </section>
 
-            <footer class="events-footer">
+            <footer class="events-footer mt-4">
                 <a href="index.html">← Back to the historical map</a>
             </footer>
 
         </div>
     </main>
-
-    <script type="module" src="scripts/events.js"></script>
-
 </body>
 </html>

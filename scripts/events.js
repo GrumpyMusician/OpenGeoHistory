@@ -1,23 +1,167 @@
+import { get } from "idb-keyval";
 
-const DATA_URL = "data/events.json";
+const EVENT_CACHE_KEY = "ogf-events";
 
-const elements = {
-    from: document.querySelector("#date-from"),
-    to: document.querySelector("#date-to"),
-    country: document.querySelector("#country-filter"),
-    tag: document.querySelector("#tag-filter"),
-    search: document.querySelector("#search-filter"),
-    apply: document.querySelector("#apply-filters"),
-    reset: document.querySelector("#reset-filters"),
-    count: document.querySelector("#results-count"),
-    list: document.querySelector("#events-list")
-};
+const dateFrom = document.getElementById("date-from");
+const dateTo = document.getElementById("date-to");
+const countryFilter = document.getElementById("country-filter");
+const tagFilter = document.getElementById("tag-filter");
+const searchFilter = document.getElementById("search-filter");
+
+const applyButton = document.getElementById("apply-filters");
+const resetButton = document.getElementById("reset-filters");
+
+const resultsCount = document.getElementById("results-count");
+const eventsList = document.getElementById("events-list");
 
 let events = [];
 
-// Escape HTML to avoid interpreting database content as markup.
-function escapeHtml(value = "") {
-    return String(value).replace(/[&<>"']/g, character => ({
+async function initialise() {
+    try {
+        const eventData = await get(EVENT_CACHE_KEY);
+
+        if (!eventData || !Array.isArray(eventData.elements)) {
+            throw new Error("Event cache not found or invalid. Visit the map page first to load it.");
+        }
+
+        events = eventData.elements;
+
+        populateFilters();
+        renderEvents();
+
+    } catch (error) {
+        console.error("Could not load event data:", error);
+
+        resultsCount.textContent = "Error";
+        eventsList.innerHTML = `
+            <div class="notification is-danger">
+                Could not load event data. Visit the historical map page first to load the event cache.
+            </div>
+        `;
+    }
+}
+
+function getTags(event) {
+    return (event.tag || "").split(";").map(tag => tag.trim()).filter(Boolean);
+}
+
+function populateFilters() {
+    const countries = [...new Set(
+        events.map(event => event.relation_name).filter(Boolean)
+    )].sort();
+
+    const tags = [...new Set(
+        events.flatMap(getTags)
+    )].sort();
+
+    countries.forEach(country => {
+        const option = document.createElement("option");
+        option.value = country;
+        option.textContent = country;
+        countryFilter.appendChild(option);
+    });
+
+    tags.forEach(tag => {
+        const option = document.createElement("option");
+        option.value = tag;
+        option.textContent = tag;
+        tagFilter.appendChild(option);
+    });
+}
+
+function filterEvents() {
+    const from = dateFrom.value;
+    const to = dateTo.value;
+    const country = countryFilter.value;
+    const tag = tagFilter.value;
+    const search = searchFilter.value.trim().toLowerCase();
+
+    return events.filter(event => {
+        const eventStart = event.start_date || "0001-01-01";
+        const eventEnd = event.end_date || "9999-12-31";
+
+        if (from && eventEnd < from) return false;
+        if (to && eventStart > to) return false;
+
+        if (country && event.relation_name !== country) return false;
+        if (tag && !getTags(event).includes(tag)) return false;
+
+        if (search) {
+            const text = `${event.name} ${event.description}`.toLowerCase();
+            if (!text.includes(search)) return false;
+        }
+
+        return true;
+    });
+}
+
+function renderEvents() {
+    const filtered = filterEvents();
+
+    resultsCount.textContent = `${filtered.length} events`;
+
+    if (filtered.length === 0) {
+        eventsList.innerHTML = `
+            <div class="notification is-light">
+                No events found.
+            </div>
+        `;
+        return;
+    }
+
+    eventsList.innerHTML = filtered.map(event => `
+        <article class="box event-card">
+            <div class="event-card-header">
+                <h3 class="title is-5 mb-3">${escapeHTML(event.name)}</h3>
+                <span class="tag is-light">
+                    ${escapeHTML(event.relation_name || "")}
+                </span>
+            </div>
+
+            <p class="event-date my-2">
+                ${formatDate(event.start_date)}
+                ${event.end_date ? ` – ${formatDate(event.end_date)}` : ""}
+            </p>
+
+            ${getTags(event).map(tag => `
+                <span class="tag is-info is-light">
+                    ${escapeHTML(tag.charAt(0).toUpperCase() + tag.slice(1))}
+                </span>
+            `).join("")}
+
+            <div class="content mt-3">
+                ${event.description}
+            </div>
+        </article>
+    `).join("");
+}
+
+function formatDate(value) {
+    if (!value) return "Unknown date";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+function formatDescription(description) {
+    if (!description) return "";
+
+    return escapeHTML(description)
+        .split("\n\n")
+        .map(paragraph => `<p>${paragraph.replace(/\n/g, "<br>")}</p>`)
+        .join("");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -26,264 +170,18 @@ function escapeHtml(value = "") {
     })[character]);
 }
 
-// Format dates for display.
-function formatDate(value) {
-    if (!value) return "Date unknown";
-
-    const date = new Date(`${value}T00:00:00`);
-
-    if (Number.isNaN(date.getTime())) {
-        return escapeHtml(value);
-    }
-
-    return new Intl.DateTimeFormat(undefined, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC"
-    }).format(date);
-}
-
-function eventDateLabel(event) {
-    const start = formatDate(event.date);
-
-    if (!event.end_date || event.end_date === event.date) {
-        return start;
-    }
-
-    return `${start} – ${formatDate(event.end_date)}`;
-}
-
-// Automatically populate country and tag filters.
-function populateFilters() {
-
-    const countries = [
-        ...new Set(events.flatMap(event => event.countries || []))
-    ].filter(Boolean).sort((a, b) => a.localeCompare(b));
-
-    const tags = [
-        ...new Set(events.flatMap(event => event.tags || []))
-    ].filter(Boolean).sort((a, b) => a.localeCompare(b));
-
-    countries.forEach(country => {
-        elements.country.add(new Option(country, country));
-    });
-
-    tags.forEach(tag => {
-        elements.tag.add(new Option(tag, tag));
-    });
-}
-
-// Check whether an event overlaps the selected date range.
-function matchesDate(event, from, to) {
-
-    if (!from && !to) return true;
-
-    const eventStart = event.date || "0001-01-01";
-    const eventEnd = event.end_date || eventStart;
-
-    const filterStart = from || "0001-01-01";
-    const filterEnd = to || "9999-12-31";
-
-    return eventStart <= filterEnd && eventEnd >= filterStart;
-}
-
-// Apply all active filters.
-function getFilteredEvents() {
-
-    const from = elements.from.value;
-    const to = elements.to.value;
-    const country = elements.country.value;
-    const tag = elements.tag.value;
-    const query = elements.search.value.trim().toLocaleLowerCase();
-
-    return events.filter(event => {
-
-        if (!matchesDate(event, from, to)) {
-            return false;
-        }
-
-        if (country && !(event.countries || []).includes(country)) {
-            return false;
-        }
-
-        if (tag && !(event.tags || []).includes(tag)) {
-            return false;
-        }
-
-        if (query) {
-
-            const searchable = [
-                event.title,
-                event.description,
-                ...(event.countries || []),
-                ...(event.tags || [])
-            ].join(" ").toLocaleLowerCase();
-
-            if (!searchable.includes(query)) {
-                return false;
-            }
-        }
-
-        return true;
-
-    }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-}
-
-// Render the filtered event list.
-function renderEvents() {
-
-    const filtered = getFilteredEvents();
-
-    elements.count.textContent =
-        `${filtered.length} event${filtered.length === 1 ? "" : "s"}`;
-
-    if (!filtered.length) {
-
-        elements.list.innerHTML = `
-            <div class="notification is-light">
-                No events match these filters.
-                Try a wider date range or reset the filters.
-            </div>
-        `;
-
-        return;
-    }
-
-    elements.list.innerHTML = filtered.map(event => {
-
-        const countries = (event.countries || []).map(country =>
-            `<span class="tag is-country">${escapeHtml(country)}</span>`
-        ).join("");
-
-        const tags = (event.tags || []).map(tag =>
-            `<span class="tag is-light">${escapeHtml(tag)}</span>`
-        ).join("");
-
-        const description = event.description
-            ? `<p class="event-description">${escapeHtml(event.description)}</p>`
-            : "";
-
-        const sources = (event.sources || []).map(source => {
-
-            if (typeof source === "string" || !source.url) {
-                return "";
-            }
-
-            return `
-                <a href="${escapeHtml(source.url)}"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    ${escapeHtml(source.label || source.url)}
-                </a>
-            `;
-
-        }).filter(Boolean);
-
-        const sourceBlock = sources.length
-            ? `<p class="event-sources">
-                   <strong>Sources:</strong> ${sources.join(" · ")}
-               </p>`
-            : "";
-
-        return `
-            <article class="box event-card">
-
-                <div class="event-meta">
-                    <time datetime="${escapeHtml(event.date || "")}">
-                        ${eventDateLabel(event)}
-                    </time>
-
-                    ${
-                        Number.isFinite(event.importance)
-                        ? `<span class="importance">
-                               Importance ${event.importance}/5
-                           </span>`
-                        : ""
-                    }
-                </div>
-
-                <h3 class="title is-5">
-                    ${escapeHtml(event.title || "Untitled event")}
-                </h3>
-
-                ${description}
-
-                <div class="event-tags">
-                    ${countries}
-                    ${tags}
-                </div>
-
-                ${sourceBlock}
-
-            </article>
-        `;
-
-    }).join("");
-}
-
-// Load the JSON database.
-async function initialise() {
-
-    try {
-
-        const response = await fetch(DATA_URL);
-
-        if (!response.ok) {
-            throw new Error(
-                `Could not load event data (${response.status}).`
-            );
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data)) {
-            throw new Error(
-                "The event database must contain a JSON array."
-            );
-        }
-
-        events = data;
-
-        populateFilters();
-        renderEvents();
-
-    } catch (error) {
-
-        elements.count.textContent = "Unavailable";
-
-        elements.list.innerHTML = `
-            <div class="notification is-danger">
-                ${escapeHtml(error.message)}
-                Check that data/events.json is valid JSON.
-            </div>
-        `;
-
-        console.error(error);
-    }
-}
-
-// Button events.
-elements.apply.addEventListener("click", renderEvents);
-
-elements.reset.addEventListener("click", () => {
-
-    elements.from.value = "";
-    elements.to.value = "";
-    elements.country.value = "";
-    elements.tag.value = "";
-    elements.search.value = "";
+applyButton.addEventListener("click", renderEvents);
+
+resetButton.addEventListener("click", () => {
+    dateFrom.value = "";
+    dateTo.value = "";
+    countryFilter.value = "";
+    tagFilter.value = "";
+    searchFilter.value = "";
 
     renderEvents();
 });
 
-// Enter key in search field.
-elements.search.addEventListener("keydown", event => {
-
-    if (event.key === "Enter") {
-        renderEvents();
-    }
-
-});
+searchFilter.addEventListener("input", renderEvents);
 
 initialise();
