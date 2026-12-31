@@ -26,7 +26,7 @@ End dates may be ommitted if the way was a part of the territory to the very end
 The whole role may be ommitted if the way was always part of the territory (e.g., ` ` or `/`).  
 
 #### Events
-Events must are nodes and must be within a relation and must have a `name` and `description` tag. The location of the node must most relevant to the event. The role of the node will also indicate the timespan of its duration, and follows the same conventions as ways (read above.)  
+Events are nodes and must be within a relation and must have a `name` and `description` tag. The location of the node must most relevant to the event. The role of the node will also indicate the timespan of its duration, and follows the same conventions as ways (read above.)  
 
 Text limits on `description`: Should the 255 character limit for `description` become a problem, use `description:1`, `description:2`, and so on until all the text can be displayed. It is advisable to keep the description short, however.
 
