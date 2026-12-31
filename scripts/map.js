@@ -92,7 +92,9 @@ loadOSMData().then(({ osmData, eventData }) => {
 
         eventLayer.addData({
             type: "FeatureCollection",
-            features: filterEvents(newTime).map(event => ({
+            features: events
+            .filter(event => event.render !== "no")
+            .map(event => ({
                 type: "Feature",
                 properties: {
                     name: event.name,

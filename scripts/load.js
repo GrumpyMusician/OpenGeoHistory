@@ -217,7 +217,7 @@ async function processEventData(nodes, relations) {
                 relation_id: relation.id,
                 relation_name: relation.tags.name,
                 relation_color: relation.tags.colour,
-                render: tags.render ?? null,
+                render: tags.render ?? "yes",
                 tag: tags.tag ?? null
             });
         }
