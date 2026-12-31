@@ -34,4 +34,4 @@ All ways should be tagged such that at all times relations should form a multipo
 #### Interactions with JOSM
 `boundary:historical` is not rendered on JOSM as OSM is not geared for historical relations. To render these boundaries, paste ``https://raw.githubusercontent.com/GrumpyMusician/OpenGeoHistory/refs/heads/main/josmstyle.mapcss`` into Map Styling in JOSM. The result should be a red dot-dash pattern.
   
-<img width="1603" height="1370" alt="Screenshot 2026-12-24 084937" src="https://github.com/user-attachments/assets/bab593ec-c170-4c4e-9683-e521eb9b98ac" />
+<img width="550" height="425" alt="Screenshot 2026-12-24 084937" src="https://github.com/user-attachments/assets/bab593ec-c170-4c4e-9683-e521eb9b98ac" />

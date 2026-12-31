@@ -20,8 +20,6 @@ const query = `
 export async function loadOSMData() {
     const container = document.getElementById("load-container");
     const index = document.getElementById("index");
-    const output = document.getElementById("loading-updates");
-    const display = document.getElementById("load-display");
 
     try {
         let osmData = await get(ADMIN_CACHE_KEY);
@@ -33,12 +31,6 @@ export async function loadOSMData() {
 
         container.classList.remove("is-hidden");
         index.inert = true;
-        output.value = "";
-
-        display.textContent = "Loading data from OGF...";
-
-        await log("INITIALIZING DATA LOADER...");
-        await log("CONNECTING TO OVERPASS API...");
 
         const response = await fetch(
             "https://overpass.opengeofiction.net/api/interpreter",
@@ -48,9 +40,6 @@ export async function loadOSMData() {
         if (!response.ok) {
             throw new Error(`Overpass error: ${response.status}`);
         }
-
-        await log("DOWNLOAD COMPLETE.");
-        await log("READING RESPONSE DATA...");
 
         const rawData = await response.json();
 
@@ -62,32 +51,15 @@ export async function loadOSMData() {
             element => element.type === "node"
         );
 
-        await log(`RECEIVED ${rawData.elements.length} ELEMENTS.`);
-        await log("RESPONSE PREVIEW:");
-
-        await log(JSON.stringify(rawData.elements.slice(0, 2), null, 2));
-        await log("PROCESSING ADMINISTRATIVE BOUNDARIES...");
-
         osmData = await processOSMData({ elements: relations });
         eventData = await processEventData(nodes, osmData.elements);
-
-        await log("BOUNDARY PROCESSING COMPLETE.");
-        await log("SAVING LOCAL CACHE...");
 
         await set(ADMIN_CACHE_KEY, osmData);
         await set(EVENT_CACHE_KEY, eventData);
 
-        await log("ADMINISTRATIVE CACHE SAVED.");
-        await log("EVENT CACHE SAVED.");
-        await log("INITIALIZATION COMPLETE.");
-
-        display.textContent = "Data loaded successfully.";
-
         return { osmData, eventData };
 
     } catch (error) {
-        display.textContent = "Failed to load data.";
-        await log(`ERROR: ${error.message}`);
         throw error;
 
     } finally {
@@ -96,14 +68,6 @@ export async function loadOSMData() {
     }
 }
 
-async function log(message) {
-    const output = document.getElementById("loading-updates");
-
-    output.value += (output.value ? "\n" : "") + `> ${message}`;
-    output.scrollTop = output.scrollHeight;
-
-    await new Promise(resolve => setTimeout(resolve, 0));
-}
 
 async function processOSMData(osmData) {
     const validElements = [];
@@ -115,22 +79,11 @@ async function processOSMData(osmData) {
         element => element.type === "relation"
     );
 
-    await log(`FOUND ${relations.length} RELATIONS.`);
-    await log("BEGINNING BOUNDARY PROCESSING...");
-    await log("--------------------------------");
-
     for (const relation of osmData.elements) {
         if (relation.type !== "relation") {
             validElements.push(relation);
             continue;
         }
-
-        const name = relation.tags?.["name"] || "Unnamed relation";
-        const id = relation.id;
-        const level = relation.tags?.["admin_level"] || "Unknown";
-
-        await log(`[${processed + rejected + 1}/${relations.length}] ${name}`);
-        await log(`    OSM ID: ${id} | ADMIN LEVEL: ${level}`);
 
         let baseStart = relation.tags["start_date"];
         let baseEnd = relation.tags["end_date"] ?? null;
@@ -140,7 +93,6 @@ async function processOSMData(osmData) {
         }
 
         if (!isISOCompliant(baseStart) || !isISOCompliant(baseEnd)) {
-            await log("    STATUS: REJECTED (INVALID DATE)");
             rejected++;
         } else {
             relation.tags["start_date"] = formatStartDate(baseStart);
@@ -187,25 +139,12 @@ async function processOSMData(osmData) {
 
             validElements.push(relation);
             processed++;
-
-            await log("    STATUS: PROCESSED");
         }
 
         const completed = processed + rejected;
-
-        if (completed % 10 === 0) {
-            await log(`--- PROGRESS: ${completed}/${relations.length} ---`);
-        }
     }
 
     osmData.elements = validElements;
-
-    await log("--------------------------------");
-    await log("PROCESSING SUMMARY");
-    await log(`SUCCESSFUL: ${processed}`);
-    await log(`REJECTED: ${rejected}`);
-    await log(`TOTAL: ${relations.length}`);
-    await log("PROCESSING COMPLETE.");
 
     return osmData;
 }
@@ -230,9 +169,6 @@ async function processEventData(nodes, relations) {
             relationLookup.get(member.ref).push({ relation, role: member.role });
         }
     }
-
-    await log(`FOUND ${nodes.length} EVENT NODES.`);
-    await log("BEGINNING EVENT PROCESSING...");
 
     for (const node of nodes) {
         const tags = node.tags ?? {};
@@ -285,17 +221,8 @@ async function processEventData(nodes, relations) {
                 tag: tags.tag ?? null
             });
         }
-
         processed++;
-        await log(`    PROCESSED: ${tags.name}`);
     }
-
-    await log("--------------------------------");
-    await log("EVENT PROCESSING SUMMARY");
-    await log(`SUCCESSFUL: ${processed}`);
-    await log(`REJECTED: ${rejected}`);
-    await log(`TOTAL: ${nodes.length}`);
-    await log("PROCESSING COMPLETE.");
 
     return { elements: events };
 }
