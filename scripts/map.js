@@ -6,7 +6,7 @@ export let updateMap = null;
 const geoJSONReader = new jsts.io.GeoJSONReader();
 const geoJSONWriter = new jsts.io.GeoJSONWriter();
 
-const map = new LeafletMap('map').setView([37, 128], 6);
+const map = new LeafletMap('map').setView([38, 123], 5);
 new TileLayer('https://tile.opengeofiction.net/ogf-carto/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://opengeofiction.net/">OpenGeofiction Contributers</a>'}).addTo(map);
 
 
