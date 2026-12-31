@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="5280"
+   width="5500"
    height="830"
-   viewBox="0 0 3300 518.75"
+   viewBox="0 0 3437.5 518.75"
    version="1.1"
    id="svg1"
-   sodipodi:docname="logo.svg"
+   sodipodi:docname="logo-dark.svg"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -26,7 +26,7 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:zoom="0.2866211"
-     inkscape:cx="2459.6933"
+     inkscape:cx="2564.3611"
      inkscape:cy="198.86882"
      inkscape:window-width="2560"
      inkscape:window-height="1476"
@@ -64,14 +64,14 @@
   </metadata>
   <text
      xml:space="preserve"
-     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
-     x="588.79169"
-     y="380.87643"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#e6e6e6;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
+     x="658.26007"
+     y="382.11353"
      id="text2"
      transform="scale(0.98968031,1.0104273)"><tspan
        id="tspan2"
-       x="588.79169"
-       y="380.87643"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000b2b;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
+       x="658.26007"
+       y="382.11353"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:321.625px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#e6e6e6;fill-opacity:1;stroke-width:52.2642;stroke-dasharray:none"
        sodipodi:role="line">OPENGEOHISTORY</tspan></text>
 </svg>
